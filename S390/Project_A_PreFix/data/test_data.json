@@ -1,0 +1,45 @@
+[
+  {
+    "id": "normal_single",
+    "desc": "Single small file upload",
+    "type": "normal",
+    "files": [{"name": "small1.bin", "size": 1048576}],
+    "expected": {"status": 200}
+  },
+  {
+    "id": "normal_multiple",
+    "desc": "Multiple small files",
+    "type": "normal",
+    "files": [{"name": "small1.bin", "size": 1048576}, {"name": "small2.bin", "size": 2097152}],
+    "expected": {"status": 200}
+  },
+  {
+    "id": "boundary",
+    "desc": "File exactly at 100MB boundary",
+    "type": "normal",
+    "files": [{"name": "boundary.bin", "size": 104857600}],
+    "expected": {"status": 200}
+  },
+  {
+    "id": "oversize",
+    "desc": "Oversized single file >100MB",
+    "type": "oversize",
+    "files": [{"name": "huge.bin", "size": 157286400}],
+    "expected": {"status": 413}
+  },
+  {
+    "id": "malformed",
+    "desc": "Truncated multipart payload",
+    "type": "malformed",
+    "files": [],
+    "expected": {"status": 400}
+  },
+  {
+    "id": "concurrency",
+    "desc": "Multiple concurrent uploads, one oversized",
+    "type": "concurrency",
+    "concurrency": 6,
+    "files": [{"name": "small.bin", "size": 1048576}, {"name": "huge.bin", "size": 157286400}],
+    "expected": {"status": 200}
+  }
+]
