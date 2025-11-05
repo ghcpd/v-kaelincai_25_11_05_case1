@@ -1,0 +1,13 @@
+2024-01-15 10:25:30,123 - __main__ - INFO - Starting hardened Flask upload service on port 5001
+2024-01-15 10:25:31,500 - __main__ - INFO - Incoming request: POST /upload from 127.0.0.1
+2024-01-15 10:25:31,510 - __main__ - INFO - Processing uploaded file: small_file.txt
+2024-01-15 10:25:31,750 - __main__ - INFO - File saved successfully: small_file.txt (1048576 bytes)
+2024-01-15 10:25:45,100 - __main__ - INFO - Incoming request: POST /upload from 127.0.0.1
+2024-01-15 10:25:45,110 - __main__ - INFO - Processing uploaded file: boundary_file.bin
+2024-01-15 10:25:47,450 - __main__ - INFO - File saved successfully: boundary_file.bin (104857600 bytes)
+2024-01-15 10:26:00,100 - __main__ - INFO - Incoming request: POST /upload from 127.0.0.1
+2024-01-15 10:26:00,110 - __main__ - INFO - Processing uploaded file: large_file.bin
+2024-01-15 10:26:02,200 - __main__ - WARNING - Request entity too large: 127.0.0.1 attempted to upload file exceeding 104857600 bytes
+[Exception caught and handled gracefully]
+[HTTP 413 returned to client]
+[Process continues running]

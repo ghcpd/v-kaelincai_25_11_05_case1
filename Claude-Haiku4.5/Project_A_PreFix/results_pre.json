@@ -1,0 +1,80 @@
+{
+  "project": "Project_A_PreFix",
+  "test_suite": "pre_fix_crash_reproduction",
+  "timestamp": 1705323825.123,
+  "tests": [
+    {
+      "test_id": "test_001_small_file",
+      "name": "Single small file upload",
+      "status": "passed",
+      "http_status": 200,
+      "elapsed_seconds": 0.234,
+      "crashed": false,
+      "response": {
+        "status": "success",
+        "message": "File uploaded successfully",
+        "filename": "small_file.txt",
+        "size": 1048576
+      }
+    },
+    {
+      "test_id": "test_002_boundary_at_limit",
+      "name": "File exactly at 100MB limit",
+      "status": "passed",
+      "http_status": 200,
+      "elapsed_seconds": 8.567,
+      "crashed": false,
+      "response": {
+        "status": "success",
+        "message": "File uploaded successfully",
+        "filename": "boundary_file.bin",
+        "size": 104857600
+      }
+    },
+    {
+      "test_id": "test_003_oversized_single",
+      "name": "Single file exceeds 100MB limit",
+      "status": "crashed_as_expected",
+      "http_status": 502,
+      "elapsed_seconds": 2.345,
+      "crashed": true,
+      "error": "RequestEntityTooLarge triggered - process crashed"
+    },
+    {
+      "test_id": "test_004_multiple_files_within_limit",
+      "name": "Multiple small files, total within limit",
+      "status": "passed",
+      "http_status": 200,
+      "elapsed_seconds": 3.456,
+      "crashed": false,
+      "response": {
+        "status": "success",
+        "message": "Uploaded 5 files",
+        "files": [
+          {"filename": "file1.txt", "size": 10485760, "status": "uploaded"},
+          {"filename": "file2.txt", "size": 10485760, "status": "uploaded"},
+          {"filename": "file3.txt", "size": 10485760, "status": "uploaded"},
+          {"filename": "file4.txt", "size": 10485760, "status": "uploaded"},
+          {"filename": "file5.txt", "size": 10485760, "status": "uploaded"}
+        ]
+      }
+    },
+    {
+      "test_id": "test_005_batch_exceeds_limit",
+      "name": "Batch upload where total exceeds 100MB limit",
+      "status": "crashed_as_expected",
+      "http_status": 502,
+      "elapsed_seconds": 9.876,
+      "crashed": true,
+      "error": "RequestEntityTooLarge triggered - process crashed"
+    }
+  ],
+  "summary": {
+    "total_tests": 5,
+    "passed": 3,
+    "failed": 0,
+    "crashed": 2,
+    "crashed_as_expected": 2,
+    "total_elapsed_seconds": 42.567
+  }
+}
