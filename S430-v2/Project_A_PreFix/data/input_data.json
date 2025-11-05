@@ -1,0 +1,7 @@
+{
+  "description": "Project A test input fixtures",
+  "files": [
+    {"name": "small.bin", "size": 1024},
+    {"name": "big.bin", "size": 150000000}
+  ]
+}
