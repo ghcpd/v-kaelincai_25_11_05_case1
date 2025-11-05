@@ -1,0 +1,430 @@
+{
+  "test_scenario": {
+    "name": "Flask File Upload Crash/Exception Testing",
+    "description": "Testing werkzeug.exceptions.RequestEntityTooLarge handling in Flask file upload endpoints",
+    "vulnerable_behavior": "Unhandled RequestEntityTooLarge exception causes process crash and HTTP 502",
+    "fixed_behavior": "Application catches exception, returns HTTP 413 with JSON error, maintains availability",
+    "max_content_length": 104857600,
+    "max_content_length_mb": 100
+  },
+  "test_cases": [
+    {
+      "id": "normal_single_small",
+      "name": "Normal Case - Single Small File",
+      "description": "Upload a single small file that should succeed",
+      "category": "normal",
+      "input": {
+        "files": [
+          {
+            "name": "small_test.txt",
+            "size_bytes": 1024,
+            "content_type": "text/plain",
+            "description": "1KB text file"
+          }
+        ],
+        "metadata": {
+          "user_id": "test_user_1",
+          "upload_session": "session_001"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 200,
+          "response_body": {
+            "status": "success",
+            "message": "Successfully uploaded 1 file(s)"
+          },
+          "server_behavior": "Normal processing, file saved successfully"
+        },
+        "post_fix": {
+          "http_status": 200,
+          "response_body": {
+            "status": "success",
+            "message": "Successfully uploaded 1 file(s)"
+          },
+          "server_behavior": "Normal processing, file saved successfully"
+        }
+      },
+      "pass_criteria": "HTTP 200, file uploaded successfully, no errors logged"
+    },
+    {
+      "id": "normal_multiple_small",
+      "name": "Normal Case - Multiple Small Files",
+      "description": "Upload multiple small files within limits",
+      "category": "normal",
+      "input": {
+        "files": [
+          {
+            "name": "file1.txt",
+            "size_bytes": 2048,
+            "content_type": "text/plain",
+            "description": "2KB text file"
+          },
+          {
+            "name": "file2.jpg",
+            "size_bytes": 5120,
+            "content_type": "image/jpeg",
+            "description": "5KB image file"
+          },
+          {
+            "name": "file3.pdf",
+            "size_bytes": 10240,
+            "content_type": "application/pdf",
+            "description": "10KB PDF file"
+          }
+        ],
+        "metadata": {
+          "user_id": "test_user_2",
+          "upload_session": "session_002"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 200,
+          "response_body": {
+            "status": "success",
+            "message": "Successfully uploaded 3 file(s)"
+          },
+          "server_behavior": "All files processed successfully"
+        },
+        "post_fix": {
+          "http_status": 200,
+          "response_body": {
+            "status": "success",
+            "message": "Successfully uploaded 3 file(s)"
+          },
+          "server_behavior": "All files processed successfully"
+        }
+      },
+      "pass_criteria": "HTTP 200, all files uploaded, total size within limits"
+    },
+    {
+      "id": "boundary_exactly_100mb",
+      "name": "Boundary Case - File Exactly at 100MB Limit",
+      "description": "Upload a file that is exactly at the content length limit",
+      "category": "boundary",
+      "input": {
+        "files": [
+          {
+            "name": "boundary_test.zip",
+            "size_bytes": 104857600,
+            "content_type": "application/zip",
+            "description": "Exactly 100MB file"
+          }
+        ],
+        "metadata": {
+          "user_id": "test_user_3",
+          "upload_session": "session_003"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 413,
+          "response_body": "PROCESS_CRASH",
+          "server_behavior": "RequestEntityTooLarge exception crashes process"
+        },
+        "post_fix": {
+          "http_status": 413,
+          "response_body": {
+            "status": "error",
+            "error_code": "FILE_TOO_LARGE",
+            "message": "Request size exceeds maximum allowed size"
+          },
+          "server_behavior": "Exception caught, proper error response, process continues"
+        }
+      },
+      "pass_criteria": "Pre-fix crashes, post-fix returns HTTP 413 without crashing"
+    },
+    {
+      "id": "oversize_single_large",
+      "name": "Oversize Case - Single File >100MB",
+      "description": "Upload a single file larger than the maximum allowed size",
+      "category": "oversize",
+      "input": {
+        "files": [
+          {
+            "name": "large_file.zip",
+            "size_bytes": 157286400,
+            "content_type": "application/zip",
+            "description": "150MB file - exceeds limit"
+          }
+        ],
+        "metadata": {
+          "user_id": "test_user_4",
+          "upload_session": "session_004"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 502,
+          "response_body": "PROCESS_CRASH",
+          "server_behavior": "Process crashes before response can be sent"
+        },
+        "post_fix": {
+          "http_status": 413,
+          "response_body": {
+            "status": "error",
+            "error_code": "REQUEST_TOO_LARGE",
+            "message": "Request size (157286400 bytes) exceeds maximum allowed size (104857600 bytes)",
+            "max_size_bytes": 104857600,
+            "max_size_mb": 100
+          },
+          "server_behavior": "Exception handled gracefully, proper error response"
+        }
+      },
+      "pass_criteria": "Pre-fix crashes or returns 502, post-fix returns HTTP 413 with proper error message"
+    },
+    {
+      "id": "oversize_multiple_cumulative",
+      "name": "Oversize Case - Multiple Files Exceeding Cumulative Limit",
+      "description": "Upload multiple files whose combined size exceeds the limit",
+      "category": "oversize",
+      "input": {
+        "files": [
+          {
+            "name": "chunk1.zip",
+            "size_bytes": 52428800,
+            "content_type": "application/zip",
+            "description": "50MB file"
+          },
+          {
+            "name": "chunk2.zip",
+            "size_bytes": 52428800,
+            "content_type": "application/zip",
+            "description": "50MB file"
+          },
+          {
+            "name": "small_extra.txt",
+            "size_bytes": 1024,
+            "content_type": "text/plain",
+            "description": "1KB file - pushes over limit"
+          }
+        ],
+        "metadata": {
+          "user_id": "test_user_5",
+          "upload_session": "session_005"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 502,
+          "response_body": "PROCESS_CRASH",
+          "server_behavior": "Process crashes when total size exceeds limit"
+        },
+        "post_fix": {
+          "http_status": 413,
+          "response_body": {
+            "status": "error",
+            "error_code": "REQUEST_TOO_LARGE",
+            "message": "Request size exceeds maximum allowed size"
+          },
+          "server_behavior": "Total size validation prevents crash"
+        }
+      },
+      "pass_criteria": "Pre-fix crashes, post-fix detects cumulative size and returns proper error"
+    },
+    {
+      "id": "malformed_truncated_multipart",
+      "name": "Malformed Case - Truncated Multipart Payload",
+      "description": "Send a malformed multipart request with truncated content",
+      "category": "malformed",
+      "input": {
+        "request_type": "malformed_multipart",
+        "description": "Multipart form data with incomplete boundaries or truncated content",
+        "content_length": 52428800,
+        "actual_content": "truncated_after_25MB",
+        "metadata": {
+          "user_id": "test_user_6",
+          "upload_session": "session_006"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 400,
+          "response_body": "POTENTIAL_CRASH",
+          "server_behavior": "May crash on malformed content or return 400"
+        },
+        "post_fix": {
+          "http_status": 400,
+          "response_body": {
+            "status": "error",
+            "error_code": "BAD_REQUEST",
+            "message": "Invalid request format or content"
+          },
+          "server_behavior": "Graceful handling of malformed requests"
+        }
+      },
+      "pass_criteria": "Post-fix handles malformed content gracefully without crashing"
+    },
+    {
+      "id": "malformed_invalid_headers",
+      "name": "Malformed Case - Invalid Content-Type Headers",
+      "description": "Send request with corrupted or invalid Content-Type headers",
+      "category": "malformed",
+      "input": {
+        "request_type": "invalid_headers",
+        "content_type": "multipart/form-data; boundary=",
+        "description": "Empty boundary in Content-Type header",
+        "files": [
+          {
+            "name": "test.txt",
+            "size_bytes": 1024,
+            "content_type": "text/plain"
+          }
+        ],
+        "metadata": {
+          "user_id": "test_user_7",
+          "upload_session": "session_007"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "http_status": 400,
+          "response_body": "POTENTIAL_CRASH",
+          "server_behavior": "May crash on header parsing errors"
+        },
+        "post_fix": {
+          "http_status": 400,
+          "response_body": {
+            "status": "error",
+            "error_code": "BAD_REQUEST",
+            "message": "Invalid request format or content"
+          },
+          "server_behavior": "Robust header validation and error handling"
+        }
+      },
+      "pass_criteria": "Post-fix validates headers and returns proper error without crashing"
+    },
+    {
+      "id": "concurrent_mixed_loads",
+      "name": "Concurrency Case - Mixed Load with Oversize File",
+      "description": "Simultaneous requests: some normal, one oversize that would crash pre-fix",
+      "category": "concurrency",
+      "input": {
+        "concurrent_requests": [
+          {
+            "request_id": "concurrent_1",
+            "files": [
+              {
+                "name": "normal1.txt",
+                "size_bytes": 1024,
+                "content_type": "text/plain"
+              }
+            ]
+          },
+          {
+            "request_id": "concurrent_2",
+            "files": [
+              {
+                "name": "normal2.jpg",
+                "size_bytes": 2048,
+                "content_type": "image/jpeg"
+              }
+            ]
+          },
+          {
+            "request_id": "concurrent_crash",
+            "files": [
+              {
+                "name": "huge_file.zip",
+                "size_bytes": 157286400,
+                "content_type": "application/zip",
+                "description": "150MB file that should cause crash in pre-fix"
+              }
+            ]
+          },
+          {
+            "request_id": "concurrent_3",
+            "files": [
+              {
+                "name": "normal3.pdf",
+                "size_bytes": 4096,
+                "content_type": "application/pdf"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "test_type": "concurrent_load",
+          "session": "session_008"
+        }
+      },
+      "expected_output": {
+        "pre_fix": {
+          "concurrent_1": {
+            "http_status": "502_OR_CONNECTION_ERROR",
+            "server_behavior": "Process crash affects all concurrent requests"
+          },
+          "concurrent_2": {
+            "http_status": "502_OR_CONNECTION_ERROR",
+            "server_behavior": "Process crash affects all concurrent requests"
+          },
+          "concurrent_crash": {
+            "http_status": "502_OR_NO_RESPONSE",
+            "server_behavior": "Crashes the entire process"
+          },
+          "concurrent_3": {
+            "http_status": "502_OR_CONNECTION_ERROR",
+            "server_behavior": "Process crash affects all concurrent requests"
+          }
+        },
+        "post_fix": {
+          "concurrent_1": {
+            "http_status": 200,
+            "response_body": {
+              "status": "success"
+            },
+            "server_behavior": "Normal processing continues despite other request errors"
+          },
+          "concurrent_2": {
+            "http_status": 200,
+            "response_body": {
+              "status": "success"
+            },
+            "server_behavior": "Normal processing continues"
+          },
+          "concurrent_crash": {
+            "http_status": 413,
+            "response_body": {
+              "status": "error",
+              "error_code": "REQUEST_TOO_LARGE"
+            },
+            "server_behavior": "Error handled gracefully, other requests unaffected"
+          },
+          "concurrent_3": {
+            "http_status": 200,
+            "response_body": {
+              "status": "success"
+            },
+            "server_behavior": "Normal processing continues"
+          }
+        }
+      },
+      "pass_criteria": "Pre-fix: all requests fail due to process crash. Post-fix: only oversize request fails, others succeed"
+    }
+  ],
+  "metrics_to_collect": [
+    "crash_count",
+    "handling_rate",
+    "avg_latency_before",
+    "avg_latency_after",
+    "concurrent_success_rate",
+    "error_response_accuracy",
+    "process_uptime",
+    "request_throughput"
+  ],
+  "log_patterns": {
+    "crash_indicators": [
+      "werkzeug.exceptions.RequestEntityTooLarge",
+      "Process ended unexpectedly",
+      "Connection refused",
+      "Internal Server Error"
+    ],
+    "successful_handling": [
+      "Exception caught and handled",
+      "Returning error response",
+      "Request processing completed",
+      "Upload completed successfully"
+    ]
+  }
+}
