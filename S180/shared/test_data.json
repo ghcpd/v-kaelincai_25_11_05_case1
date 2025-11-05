@@ -1,0 +1,34 @@
+[
+  {
+    "id": "normal_small",
+    "description": "Single small file",
+    "files": [{"name":"small.bin","size":1024}],
+    "expected_status": 201
+  },
+  {
+    "id": "boundary_100mb",
+    "description": "File exactly at 100MB limit",
+    "files": [{"name":"boundary.bin","size":104857600}],
+    "expected_status": 201
+  },
+  {
+    "id": "oversize_single",
+    "description": "Single file 150MB",
+    "files": [{"name":"large.bin","size":157286400}],
+    "expected_status_pre_fix": "crash or 502",
+    "expected_status_post_fix": 413
+  },
+  {
+    "id": "malformed_payload",
+    "description": "Truncated multipart payload / corrupted headers",
+    "files": [],
+    "expected_status": 400
+  },
+  {
+    "id": "concurrent_mixed",
+    "description": "Multiple simultaneous uploads where one exceeds limit",
+    "files": [{"name":"1.bin","size":1024},{"name":"2.bin","size":1024},{"name":"3.bin","size":1024},{"name":"4.bin","size":1024},{"name":"large.bin","size":157286400}],
+    "expected_status_pre_fix": "crash observed, other fails",
+    "expected_status_post_fix": {"small":201, "large":413}
+  }
+]
