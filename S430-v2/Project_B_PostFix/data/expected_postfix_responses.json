@@ -1,7 +1,0 @@
-[
-  {"case":"normal","http_status":200},
-  {"case":"boundary","http_status":200},
-  {"case":"oversize","http_status":413},
-  {"case":"malformed","http_status":400},
-  {"case":"concurrency","http_status":200}
-]
