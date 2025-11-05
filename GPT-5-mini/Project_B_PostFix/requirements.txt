@@ -1,0 +1,6 @@
+Flask==2.3.3
+requests==2.31.0
+psutil==5.9.5
+werkzeug==2.3.6
+
+# Same requirements as Pre-Fix for fair comparison
