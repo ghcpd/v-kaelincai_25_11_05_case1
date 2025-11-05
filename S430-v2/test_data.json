@@ -1,0 +1,41 @@
+[
+  {
+    "id": "t1",
+    "type": "normal",
+    "payload_size": 1024,
+    "description": "Single small file upload",
+    "expected": {"status": 200}
+  },
+  {
+    "id": "t2",
+    "type": "boundary",
+    "payload_size": 104857600,
+    "description": "File exactly at 100MB boundary",
+    "expected": {"status": 200}
+  },
+  {
+    "id": "t3",
+    "type": "oversize",
+    "payload_size": 150000000,
+    "description": "Single file exceeding limit",
+    "expected": {"status": 413}
+  },
+  {
+    "id": "t4",
+    "type": "malformed",
+    "payload_size": 0,
+    "description": "Non-file raw payload (empty or malformed multipart)",
+    "expected": {"status": 200}
+  },
+  {
+    "id": "t5",
+    "type": "concurrency",
+    "tasks": [
+      {"size": 1024},
+      {"size": 1024},
+      {"size": 150000000}
+    ],
+    "description": "Concurrent uploads where one triggers exception",
+    "expected": {"status": 413}
+  }
+]

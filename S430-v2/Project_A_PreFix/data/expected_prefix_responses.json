@@ -1,0 +1,7 @@
+[
+  {"case":"t1","http_status":200},
+  {"case":"t2","http_status":200},
+  {"case":"t3","http_status":500},
+  {"case":"t4","http_status":200},
+  {"case":"t5","http_status":"crash_expected"}
+]
